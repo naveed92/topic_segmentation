@@ -1,63 +1,34 @@
 import streamlit as st
+import numpy as np
+from itertools import chain
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.preprocessing import MultiLabelBinarizer
 from src.utils import window, get_depths, get_local_maxima, compute_threshold, get_threshold_segments
 
-st.write("loading ...")
-
 import spacy
-nlp = spacy.load('en_core_web_sm')
+
+WINDOW_SIZE = 3
+
+
+@st.cache_resource
+def load_spacy_model():
+    return spacy.load('en_core_web_sm')
+
+
+@st.cache_resource
+def load_bert_model():
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+
 
 def print_list(lst):
     for e in lst:
         st.markdown("- " + e)
 
-# Demo start
 
-st.subheader("Topic Segmentation Demo")
-
-uploaded_file = st.file_uploader("choose a text file", type=["txt"])
-
-if uploaded_file is not None: 
-    st.session_state["text"] = uploaded_file.getvalue().decode('utf-8')
-
-st.write("OR")
-
-input_text = st.text_area(
-    label="Enter text separated by newlines",
-    value="",
-    key="text",
-    height=150
-
-)
-
-button=st.button('Get Segments')
-
-# Radio bar
-# BERT or TOPIC
-select_names = ["LDA Topic", "BERT"]
-model = st.radio(label='Select model', options=select_names, index=0)
-
-if (button==True) and input_text != "":
-
-    # Parse sample document and break it into sentences
-    texts = input_text.split('\n')
-    sents = []
-    for text in texts:
-        doc = nlp(text)
-        for sent in doc.sents:
-            sents.append(sent)
-
-    # Select tokens while ignoring punctuations and stopwords, and lowercase them
-    MIN_LENGTH = 3
-    tokenized_sents = [[token.lemma_.lower() for token in sent if 
-                        not token.is_stop and not token.is_punct and token.text.strip() and len(token) >= MIN_LENGTH] 
-                        for sent in sents]
-
-
-    st.write("building topic model ...")
-
-    # Build gensim dictionary and topic model
+def segment_lda(sents, tokenized_sents):
+    """Run LDA-based topic segmentation."""
     from gensim import corpora, models
-    import numpy as np
 
     np.random.seed(123)
 
@@ -68,84 +39,98 @@ if (button==True) and input_text != "":
     bow = [dictionary.doc2bow(sent) for sent in tokenized_sents]
     topic_model = models.LdaModel(corpus=bow, id2word=dictionary, num_topics=N_TOPICS, passes=N_PASSES)
 
-    ###st.write(topic_model.show_topics())
-
-
-    st.write("inferring topics ...")
-    # Infer topics with minimum threshold
     THRESHOLD = 0.05
     doc_topics = list(topic_model.get_document_topics(bow, minimum_probability=THRESHOLD))
 
-    # st.write(doc_topics)
-
-    # get top k topics for each sentence
     k = 3
-    top_k_topics = [[t[0] for t in sorted(sent_topics, key=lambda x: x[1], reverse=True)][:k] 
+    top_k_topics = [[t[0] for t in sorted(sent_topics, key=lambda x: x[1], reverse=True)][:k]
                     for sent_topics in doc_topics]
-    # st.write(top_k_topics)
 
-    ###st.write("apply window")
-
-    from itertools import chain
-
-    WINDOW_SIZE = 3
-
-    window_topics = window(top_k_topics, n=WINDOW_SIZE)
-    # assert(len(window_topics) == (len(tokenized_sents) - WINDOW_SIZE + 1))
-    window_topics = [list(set(chain.from_iterable(window))) for window in window_topics]
-
-    # Encode topics for similarity computation
-
-    from sklearn.preprocessing import MultiLabelBinarizer
+    window_topics = list(window(top_k_topics, n=WINDOW_SIZE))
+    window_topics = [list(set(chain.from_iterable(w))) for w in window_topics]
 
     binarizer = MultiLabelBinarizer(classes=range(N_TOPICS))
+    encoded = binarizer.fit_transform(window_topics)
 
-    encoded_topic = binarizer.fit_transform(window_topics)
+    sims = [cosine_similarity([pair[0]], [pair[1]])[0][0] for pair in zip(encoded, encoded[1:])]
+    return sims
 
-    # Get similarities
 
-    st.write("generating segments ...")
+def segment_bert(sents):
+    """Run BERT-based sentence embedding segmentation."""
+    bert_model = load_bert_model()
 
-    from sklearn.metrics.pairwise import cosine_similarity
+    window_sents = list(window(sents, WINDOW_SIZE))
+    window_texts = [' '.join([sent.text for sent in w]) for w in window_sents]
 
-    sims_topic = [cosine_similarity([pair[0]], [pair[1]])[0][0] for pair in zip(encoded_topic, encoded_topic[1:])]
-    # plot
+    encoded = bert_model.encode(window_texts)
 
-    # Compute depth scores
-    depths_topic = get_depths(sims_topic)
-    # plot
+    sims = [cosine_similarity([pair[0]], [pair[1]])[0][0] for pair in zip(encoded, encoded[1:])]
+    return sims
 
-    # Get local maxima
-    filtered_topic = get_local_maxima(depths_topic, order=1)
-    # plot
 
-    ###st.write("compute threshold")
-    # Automatic threshold computation
-    # threshold_topic = compute_threshold(depths_topic)
-    threshold_topic = compute_threshold(filtered_topic)
+def compute_segments(sims, num_sents):
+    """Given similarity scores, compute segment boundary indices."""
+    depths = get_depths(sims)
+    filtered = get_local_maxima(depths, order=1)
+    threshold = compute_threshold(filtered)
+    segment_indices = get_threshold_segments(filtered, threshold)
 
-    # topk_segments = get_topk_segments(filtered_topic, k=5)
-    # Select segments based on threshold
-    threshold_segments_topic = get_threshold_segments(filtered_topic, threshold_topic)
+    segment_indices = segment_indices + WINDOW_SIZE
+    segment_indices = [0] + segment_indices.tolist() + [num_sents]
+    return list(zip(segment_indices[:-1], segment_indices[1:]))
 
-    # st.write(threshold_topic)
 
-    ###st.write("compute segments")
+# --- UI ---
 
-    segment_ids = threshold_segments_topic + WINDOW_SIZE
+nlp = load_spacy_model()
 
-    segment_ids = [0] + segment_ids.tolist() + [len(sents)]
-    slices = list(zip(segment_ids[:-1], segment_ids[1:]))
+st.subheader("Topic Segmentation Demo")
 
-    segmented = [sents[s[0]: s[1]] for s in slices]
+select_names = ["LDA Topic", "BERT"]
+model = st.radio(label='Select model', options=select_names, index=0)
 
-    for segment in segmented[:-1]:
-        print_list([s.text for s in segment])
-        st.markdown("""---""")
-    print_list([s.text for s in segmented[-1]])
+uploaded_file = st.file_uploader("choose a text file", type=["txt"])
 
-# TODO: Visualizations for topic, text
-# TODO: BERT model switch
-# TODO: Default input
-# TODO: Pre segmented sentences
-# TODO: Progress bar
+if uploaded_file is not None:
+    st.session_state["text"] = uploaded_file.getvalue().decode('utf-8')
+
+st.write("OR")
+
+input_text = st.text_area(
+    label="Enter text separated by newlines",
+    value="",
+    key="text",
+    height=150
+)
+
+button = st.button('Get Segments')
+
+if button and input_text != "":
+    texts = input_text.split('\n')
+    sents = []
+    for text in texts:
+        doc = nlp(text)
+        for sent in doc.sents:
+            sents.append(sent)
+
+    if len(sents) < WINDOW_SIZE + 1:
+        st.warning(f"Input too short. Need at least {WINDOW_SIZE + 1} sentences for segmentation.")
+    else:
+        with st.spinner("Generating segments..."):
+            if model == "LDA Topic":
+                MIN_LENGTH = 3
+                tokenized_sents = [[token.lemma_.lower() for token in sent if
+                                    not token.is_stop and not token.is_punct and token.text.strip() and len(token) >= MIN_LENGTH]
+                                   for sent in sents]
+                sims = segment_lda(sents, tokenized_sents)
+            else:
+                sims = segment_bert(sents)
+
+            slices = compute_segments(sims, len(sents))
+            segmented = [sents[s[0]: s[1]] for s in slices]
+
+        for segment in segmented[:-1]:
+            print_list([s.text for s in segment])
+            st.markdown("""---""")
+        print_list([s.text for s in segmented[-1]])
