@@ -1,0 +1,170 @@
+{
+  "3-5": {
+    "sliding windows (section b)": {
+      "pk": 0.4243617451078751,
+      "wd": 0.4243617451078751,
+      "precision": 0.38867460317460323,
+      "recall": 0.3133333333333333,
+      "segments": 8.16,
+      "runs": 50
+    },
+    "separate blocks of 4, original threshold": {
+      "pk": 0.17851835787182765,
+      "wd": 0.17851835787182765,
+      "precision": 0.9144523809523811,
+      "recall": 0.6288888888888893,
+      "segments": 7.18,
+      "runs": 50
+    },
+    "separate blocks of 4, new threshold (code in the post)": {
+      "pk": 0.11545491011676923,
+      "wd": 0.11545491011676923,
+      "precision": 0.9064365079365078,
+      "recall": 0.7600000000000002,
+      "segments": 8.56,
+      "runs": 50
+    },
+    "even split, true number of segments": {
+      "pk": 0.40279588615698253,
+      "wd": 0.40279588615698253,
+      "precision": 0.2933333333333333,
+      "recall": 0.2933333333333333,
+      "segments": 10.0,
+      "runs": 50
+    },
+    "no boundaries": {
+      "pk": 0.4801815111362795,
+      "wd": 0.4801815111362795,
+      "precision": 0.0,
+      "recall": 0.0,
+      "segments": 1.0,
+      "runs": 50
+    }
+  },
+  "6-8": {
+    "sliding windows (section b)": {
+      "pk": 0.3518616388322798,
+      "wd": 0.40029306563714157,
+      "precision": 0.29539610389610393,
+      "recall": 0.4155555555555555,
+      "segments": 13.78,
+      "runs": 50
+    },
+    "separate blocks of 4, original threshold": {
+      "pk": 0.07553945374715167,
+      "wd": 0.07553945374715167,
+      "precision": 0.9390079365079363,
+      "recall": 0.8266666666666669,
+      "segments": 8.92,
+      "runs": 50
+    },
+    "separate blocks of 4, new threshold (code in the post)": {
+      "pk": 0.045337226408720975,
+      "wd": 0.04768603225162921,
+      "precision": 0.9273888888888887,
+      "recall": 0.8977777777777776,
+      "segments": 9.72,
+      "runs": 50
+    },
+    "even split, true number of segments": {
+      "pk": 0.23199776466903133,
+      "wd": 0.23199776466903133,
+      "precision": 0.3177777777777778,
+      "recall": 0.3177777777777778,
+      "segments": 10.0,
+      "runs": 50
+    },
+    "no boundaries": {
+      "pk": 0.49372915045590604,
+      "wd": 0.49372915045590604,
+      "precision": 0.0,
+      "recall": 0.0,
+      "segments": 1.0,
+      "runs": 50
+    }
+  },
+  "9-11": {
+    "sliding windows (section b)": {
+      "pk": 0.39996707350092575,
+      "wd": 0.5323331581959266,
+      "precision": 0.20861731758093982,
+      "recall": 0.431111111111111,
+      "segments": 19.74,
+      "runs": 50
+    },
+    "separate blocks of 4, original threshold": {
+      "pk": 0.08259391718400724,
+      "wd": 0.09728442500288552,
+      "precision": 0.8142669552669551,
+      "recall": 0.871111111111111,
+      "segments": 10.82,
+      "runs": 50
+    },
+    "separate blocks of 4, new threshold (code in the post)": {
+      "pk": 0.08051221140128167,
+      "wd": 0.09406624043652129,
+      "precision": 0.8040151515151511,
+      "recall": 0.8733333333333333,
+      "segments": 10.9,
+      "runs": 50
+    },
+    "even split, true number of segments": {
+      "pk": 0.18542601456500266,
+      "wd": 0.18542601456500266,
+      "precision": 0.3066666666666667,
+      "recall": 0.3066666666666667,
+      "segments": 10.0,
+      "runs": 50
+    },
+    "no boundaries": {
+      "pk": 0.4782728617560692,
+      "wd": 0.4782728617560692,
+      "precision": 0.0,
+      "recall": 0.0,
+      "segments": 1.0,
+      "runs": 50
+    }
+  },
+  "3-11": {
+    "sliding windows (section b)": {
+      "pk": 0.3735320375825749,
+      "wd": 0.41096302525250594,
+      "precision": 0.2937117653588242,
+      "recall": 0.39777777777777773,
+      "segments": 13.5,
+      "runs": 50
+    },
+    "separate blocks of 4, original threshold": {
+      "pk": 0.09122668645927234,
+      "wd": 0.09366061963268266,
+      "precision": 0.8936190476190476,
+      "recall": 0.7955555555555559,
+      "segments": 9.08,
+      "runs": 50
+    },
+    "separate blocks of 4, new threshold (code in the post)": {
+      "pk": 0.0824326013171703,
+      "wd": 0.086480930122251,
+      "precision": 0.8558650793650793,
+      "recall": 0.84,
+      "segments": 9.9,
+      "runs": 50
+    },
+    "even split, true number of segments": {
+      "pk": 0.4716232496399376,
+      "wd": 0.472488795858425,
+      "precision": 0.15555555555555553,
+      "recall": 0.15555555555555553,
+      "segments": 10.0,
+      "runs": 50
+    },
+    "no boundaries": {
+      "pk": 0.46711911461846123,
+      "wd": 0.46711911461846123,
+      "precision": 0.0,
+      "recall": 0.0,
+      "segments": 1.0,
+      "runs": 50
+    }
+  }
+}

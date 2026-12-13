@@ -1,0 +1,22 @@
+sample 2, mode embed
+                                                               3-5     6-8    9-11    3-11    mean
+sliding windows (section b)                                  0.424   0.352   0.400   0.374   0.387
+   precision                                                 0.389   0.295   0.209   0.294   0.297
+   recall                                                    0.313   0.416   0.431   0.398   0.389
+   segments                                                    8.2    13.8    19.7    13.5    13.8
+separate blocks of 4, original threshold                     0.179   0.076   0.083   0.091   0.107
+   precision                                                 0.914   0.939   0.814   0.894   0.890
+   recall                                                    0.629   0.827   0.871   0.796   0.781
+   segments                                                    7.2     8.9    10.8     9.1     9.0
+separate blocks of 4, new threshold (code in the post)       0.115   0.045   0.081   0.082   0.081
+   precision                                                 0.906   0.927   0.804   0.856   0.873
+   recall                                                    0.760   0.898   0.873   0.840   0.843
+   segments                                                    8.6     9.7    10.9     9.9     9.8
+even split, true number of segments                          0.403   0.232   0.185   0.472   0.323
+   precision                                                 0.293   0.318   0.307   0.156   0.268
+   recall                                                    0.293   0.318   0.307   0.156   0.268
+   segments                                                   10.0    10.0    10.0    10.0    10.0
+no boundaries                                                0.480   0.494   0.478   0.467   0.480
+   precision                                                 0.000   0.000   0.000   0.000   0.000
+   recall                                                    0.000   0.000   0.000   0.000   0.000
+   segments                                                    1.0     1.0     1.0     1.0     1.0
