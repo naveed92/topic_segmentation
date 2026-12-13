@@ -1,0 +1,15 @@
+30 files, about 40 sentences and 10 segments each. Lower Pk and WindowDiff are better.
+
+method                                                                       Pk     WD     P     R    F1  segs
+embeddings, separate blocks, w=2 (variant)                                0.130  0.130  0.92  0.73  0.81   8.1
+embeddings, separate blocks, w=3 (variant)                                0.164  0.164  0.91  0.66  0.75   7.5
+embeddings, overlapping windows, w=2, boundary at j+2                     0.336  0.336  0.45  0.40  0.42   9.1
+embeddings, overlapping windows, w=2, boundary at j+1                     0.341  0.341  0.38  0.34  0.35   9.1
+embeddings, overlapping windows, w=3, boundary at j+3 (as in the post)    0.379  0.379  0.45  0.36  0.40   8.3
+embeddings, overlapping windows, w=3, boundary at j+2                     0.382  0.382  0.28  0.23  0.25   8.3
+even split, true number of segments                                       0.382  0.382  0.33  0.33  0.33  10.0
+every 4 sentences                                                         0.435  0.435  0.29  0.31  0.30  10.5
+no boundaries                                                             0.468  0.468  0.00  0.00  0.00   1.0
+LDA on the document, w=3, boundary at j+3 (as in the post)                0.471  0.471  0.26  0.19  0.22   7.7
+random, true number of segments                                           0.492  0.515  0.23  0.23  0.23  10.0
+embeddings, overlapping windows, w=3, boundary at j+1                     0.514  0.514  0.22  0.17  0.19   8.3
